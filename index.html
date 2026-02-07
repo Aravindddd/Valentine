@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine?</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      width: 420px;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 { margin-bottom: 20px; }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 20px;
+      position: relative;
+      min-height: 150px;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.3s ease;
+    }
+
+    button:hover { transform: scale(1.05); }
+
+    /* DIFFERENT COLORS FOR OPTIONS */
+    .yes { background-color: #ff4d6d; color: white; }
+    .maybe { background-color: #ffc107; color: black; }
+    .no { background-color: #343a40; color: white; }
+
+    .run { 
+      background-color: #6c757d; 
+      color: white; 
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+
+    .secondary { background:#17a2b8; color:white; }
+
+    .specialYes {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      animation: fall linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    .counter {
+      position: fixed;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      color: #222;
+      background: rgba(255,255,255,0.7);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="app"></div>
+  <div class="counter" id="failCounter">Failed attempts: 0</div>
+
+  <!-- background music -->
+  <audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+
+  let noFailCount = 0;
+
+  function updateCounter(){
+    document.getElementById('failCounter').innerText = `Failed attempts: ${noFailCount}`;
+  }
+
+
+  /* FIRST PAGE */
+  function firstPage() {
+    document.getElementById('app').innerHTML = `
+      <h1>Will you be my Valentine??</h1>
+      <p>I dare you to say no</p>
+
+      <div class="buttons">
+        <button class="yes" onclick="goToExcitedPage()">Yes</button>
+        <button class="maybe" onclick="maybePage()">Maybe</button>
+        <button class="no" id="noBtn">No</button>
+      </div>
+    `;
+
+    const noBtn = document.getElementById('noBtn');
+    noBtn.addEventListener('mouseover', () => {
+      noFailCount++;
+      updateCounter();
+      moveButton(noBtn);
+    });
+  }
+
+
+  /* MAYBE PAGE */
+  function maybePage() {
+    document.getElementById('app').innerHTML = `
+      <h1>Really??? Ma'am, Are you sure??</h1>
+
+      <div class="buttons">
+        <button class="yes" onclick="admitPage()">
+          Ofc I wanna be your valentine but I don't wanna admit it
+        </button>
+
+        <button class="run" id="runBtn">
+          Yes I am Sure ig
+        </button>
+      </div>
+    `;
+
+    const runBtn = document.getElementById('runBtn');
+
+    // each click makes it smaller
+    runBtn.addEventListener('click', () => {
+      noFailCount++;
+      updateCounter();
+
+      let currentSize = parseFloat(window.getComputedStyle(runBtn).fontSize);
+      runBtn.style.fontSize = (currentSize - 1) + 'px';
+      runBtn.style.padding = '6px 10px';
+    });
+  }
+
+
+  /* CHOOSE CORRECT OPTION PAGE */
+  function admitPage() {
+    document.getElementById('app').innerHTML = `
+      <h1>Well you have to admit it.</h1>
+      <p>So, Will you choose the correct option now?</p>
+
+      <div class="buttons">
+        <button class="yes" onclick="goodTryAgainPage()">Yes</button>
+        <button class="secondary" id="letsSeeBtn">Let's see</button>
+      </div>
+    `;
+
+    const letsSeeBtn = document.getElementById('letsSeeBtn');
+
+    letsSeeBtn.addEventListener('click', () => {
+      letsSeeBtn.style.display = 'none';
+
+      setTimeout(() => {
+        const newYes = document.createElement('button');
+        newYes.className = 'yes specialYes';
+        newYes.innerText = 'Yes';
+        newYes.onclick = goodTryAgainPage;
+        document.querySelector('.buttons').appendChild(newYes);
+      }, 5000);
+    });
+  }
+
+
+  /* GOOD LETS TRY AGAIN PAGE */
+  function goodTryAgainPage() {
+    document.getElementById('app').innerHTML = `
+      <h1>Good. Let's Try again 😌</h1>
+      <button class="yes" onclick="valentineAskPage()">Continue</button>
+    `;
+  }
+
+
+  /* VALENTINE ASK AGAIN */
+  function valentineAskPage() {
+    document.getElementById('app').innerHTML = `
+      <h1>So, Will you be my Valentine Rami?</h1>
+
+      <div class="buttons">
+        <button class="yes" onclick="moreExcitedPage()">Yes</button>
+        <button class="yes" onclick="finalPage()">HELL YESS My King!!!</button>
+      </div>
+    `;
+  }
+
+
+  /* YOU'RE MORE EXCITED PAGE */
+  function moreExcitedPage() {
+    document.getElementById('app').innerHTML = `
+      <h2>We both know you're more excited than that.</h2>
+	<h4> Just listen to your heart baby 😌 </h4>
+      <button class="yes" onclick="valentineAskPage()">Go back and follow what my heart says</button>
+    `;
+  }
+
+
+  /* FINAL PAGE */
+  function finalPage() {
+    document.getElementById('app').innerHTML = `
+      <h1>Good girl 😌</h1>
+      <h3>I knew it</h3>
+      <h2>You are officially my Valentine.</h2>
+	<h3> Congratulations!! You've unlocked another offer</h3>
+	<h3> You will now recieve unlimited Ice creams for the rest of your life </h3>
+    `;
+
+    const music = document.getElementById('bgMusic');
+    music.play().catch(()=>{});
+
+    for (let i = 0; i < 120; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.backgroundColor =
+        ['#ff4d6d','#ffd166','#06d6a0','#4cc9f0']
+        [Math.floor(Math.random()*4)];
+      c.style.animationDuration = 2 + Math.random()*3 + 's';
+      document.body.appendChild(c);
+    }
+  }
+
+
+  /* BUTTON RUN ANYWHERE ON SCREEN */
+  function moveButton(btn) {
+    btn.style.position = 'fixed';
+
+    const x = Math.random() * (window.innerWidth - btn.offsetWidth);
+    const y = Math.random() * (window.innerHeight - btn.offsetHeight);
+
+    btn.style.left = x + 'px';
+    btn.style.top = y + 'px';
+  }
+
+
+  /* START */
+  firstPage();
+
+  </script>
+
+</body>
+</html>
